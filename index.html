@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChainConnect Hub - Web3 Event Networking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        dark: '#0f172a',
+                        'dark-card': '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white">
+    <!-- App Container -->
+    <div id="app" class="min-h-screen">
+        <!-- Header -->
+        <header class="bg-dark-card/50 backdrop-blur-lg border-b border-purple-500/20 sticky top-0 z-50">
+            <div class="container mx-auto px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-link text-white text-xl"></i>
+                        </div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
+                            ChainConnect Hub
+                        </h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button id="themeToggle" class="p-2 hover:bg-white/10 rounded-lg transition">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        <div id="userSection" class="hidden">
+                            <span id="userName" class="text-sm text-purple-300"></span>
+                            <button id="logoutBtn" class="ml-3 px-4 py-2 bg-red-500/20 hover:bg-red-500/30 rounded-lg text-sm transition">
+                                Logout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto px-4 py-8">
+            <!-- Login Screen -->
+            <div id="loginScreen" class="max-w-md mx-auto mt-20">
+                <div class="bg-dark-card/50 backdrop-blur-lg rounded-2xl p-8 border border-purple-500/20 shadow-2xl">
+                    <div class="text-center mb-8">
+                        <div class="w-20 h-20 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-link text-white text-3xl"></i>
+                        </div>
+                        <h2 class="text-3xl font-bold mb-2">Welcome Back</h2>
+                        <p class="text-purple-300">Connect your wallet or continue as guest</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <button id="walletConnectBtn" class="w-full py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 rounded-xl font-semibold transition flex items-center justify-center space-x-2">
+                            <i class="fas fa-wallet"></i>
+                            <span>Connect Wallet</span>
+                        </button>
+
+                        <div class="relative">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-purple-500/20"></div>
+                            </div>
+                            <div class="relative flex justify-center text-sm">
+                                <span class="px-4 bg-dark-card text-purple-300">Or</span>
+                            </div>
+                        </div>
+
+                        <form id="emailLoginForm" class="space-y-4">
+                            <input type="email" id="emailInput" placeholder="Email address" 
+                                class="w-full px-4 py-3 bg-white/5 border border-purple-500/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                            <input type="password" id="passwordInput" placeholder="Password" 
+                                class="w-full px-4 py-3 bg-white/5 border border-purple-500/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                            <button type="submit" class="w-full py-3 bg-purple-600/30 hover:bg-purple-600/50 border border-purple-500/40 rounded-xl font-semibold transition">
+                                Sign In
+                            </button>
+                        </form>
+
+                        <button id="guestModeBtn" class="w-full py-3 bg-white/5 hover:bg-white/10 border border-purple-500/20 rounded-xl font-semibold transition">
+                            Continue as Guest
+                        </button>
+                    </div>
+                </div>
+
+                <p class="text-center text-purple-300 text-sm mt-8">
+                    Built by <span class="font-semibold text-purple-400">SulTanOfWeb3</span>
+                </p>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="dashboard" class="hidden">
+                <!-- Search and Actions -->
+                <div class="flex flex-col md:flex-row gap-4 mb-8">
+                    <div class="flex-1 relative">
+                        <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-purple-400"></i>
+                        <input type="text" id="searchInput" placeholder="Search contacts by name, event, or notes..." 
+                            class="w-full pl-12 pr-4 py-4 bg-dark-card/50 border border-purple-500/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                    </div>
+                    <button id="addContactBtn" class="px-6 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 rounded-xl font-semibold transition flex items-center justify-center space-x-2 whitespace-nowrap">
+                        <i class="fas fa-plus"></i>
+                        <span>Add New Contact</span>
+                    </button>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="flex flex-wrap gap-2 mb-6">
+                    <button class="filter-tab active px-4 py-2 bg-purple-600 rounded-lg text-sm font-medium transition" data-filter="all">
+                        All Contacts
+                    </button>
+                    <button class="filter-tab px-4 py-2 bg-white/5 hover:bg-white/10 rounded-lg text-sm font-medium transition" data-filter="pending">
+                        Pending Follow-up
+                    </button>
+                    <button class="filter-tab px-4 py-2 bg-white/5 hover:bg-white/10 rounded-lg text-sm font-medium transition" data-filter="sent">
+                        Sent
+                    </button>
+                    <button class="filter-tab px-4 py-2 bg-white/5 hover:bg-white/10 rounded-lg text-sm font-medium transition" data-filter="reminder">
+                        <i class="fas fa-bell mr-1"></i> Reminders
+                    </button>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="text-center py-20">
+                    <div class="w-24 h-24 bg-gradient-to-br from-purple-500/20 to-indigo-600/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-users text-5xl text-purple-400"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">No Connections Yet</h3>
+                    <p class="text-purple-300 mb-6">Add your first connection from that last meetup!</p>
+                    <button class="add-contact-trigger px-8 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 rounded-xl font-semibold transition">
+                        <i class="fas fa-plus mr-2"></i> Add Your First Contact
+                    </button>
+                </div>
+
+                <!-- Contacts Grid -->
+                <div id="contactsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
+                    <!-- Contacts will be dynamically inserted here -->
+                </div>
+            </div>
+        </main>
+
+        <!-- Add/Edit Contact Modal -->
+        <div id="contactModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-dark-card rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-purple-500/20 shadow-2xl">
+                <div class="sticky top-0 bg-dark-card border-b border-purple-500/20 px-6 py-4 flex items-center justify-between">
+                    <h3 class="text-2xl font-bold" id="modalTitle">Add New Contact</h3>
+                    <button id="closeModal" class="p-2 hover:bg-white/10 rounded-lg transition">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <form id="contactForm" class="p-6 space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-purple-300">Full Name *</label>
+                        <input type="text" id="contactName" required
+                            class="w-full px-4 py-3 bg-white/5 border border-purple-500/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-purple-300">Twitter/X Handle</label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 transform -translate-y-1/2 text-purple-400">@</span>
+                                <input type="text" id="contactTwitter" placeholder="username"
+                                    class="w-full pl-8 pr-4 py-3 bg-white/5 border border-purple-500/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-purple-300">Email</label>
+                            <input type="email" id="contactEmail" placeholder="email@example.com"
+                                class="w-full px-4 py-3 bg-white/5 border border-purple-500/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-purple-300">Event/Meetup Name</label>
+                            <input type="text" id="contactEvent" placeholder="e.g., Solana Connect Abuja 2026"
+                                class="w-full px-4 py-3 bg-white/5 border border-purple-500/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-purple-300">Date Met</label>
+                            <input type="date" id="contactDate"
+                                class="w-full px-4 py-3 bg-white/5 border border-purple-500/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-purple-300">Quick Notes / Meeting Summary</label>
+                        <textarea id="contactNotes" rows="4" placeholder="What did you discuss? Any follow-up items or interests mentioned?"
+                            class="w-full px-4 py-3 bg-white/5 border border-purple-500/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition resize-none"></textarea>
+                    </div>
+
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="setReminder" class="w-5 h-5 rounded border-purple-500/20 bg-white/5 text-purple-600 focus:ring-purple-500">
+                        <label for="setReminder" class="text-sm text-purple-300">Remind me to follow up in 3 days</label>
+                    </div>
+
+                    <div class="border-t border-purple-500/20 pt-6">
+                        <button type="button" id="generateMessageBtn" 
+                            class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 rounded-xl font-semibold transition flex items-center justify-center space-x-2">
+                            <i class="fas fa-magic"></i>
+                            <span>Generate Follow-up Message with AI</span>
+                        </button>
+                    </div>
+
+                    <!-- Generated Message Display -->
+                    <div id="generatedMessageSection" class="hidden space-y-4">
+                        <label class="block text-sm font-medium text-purple-300">Generated Follow-up Message</label>
+                        <div class="relative">
+                            <textarea id="generatedMessage" rows="6"
+                                class="w-full px-4 py-3 bg-gradient-to-br from-purple-900/30 to-indigo-900/30 border border-purple-500/40 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition resize-none"></textarea>
+                            <button type="button" id="copyMessageBtn" 
+                                class="absolute top-3 right-3 px-3 py-1 bg-purple-600 hover:bg-purple-700 rounded-lg text-sm transition">
+                                <i class="fas fa-copy mr-1"></i> Copy
+                            </button>
+                        </div>
+                        <p class="text-xs text-purple-400">You can edit this message before saving</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-purple-300">Follow-up Status</label>
+                        <select id="contactStatus"
+                            class="w-full px-4 py-3 bg-white/5 border border-purple-500/20 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                            <option value="pending">Pending</option>
+                            <option value="sent">Sent</option>
+                            <option value="replied">Replied</option>
+                            <option value="scheduled">Scheduled Call</option>
+                        </select>
+                    </div>
+
+                    <div class="flex gap-4 pt-4">
+                        <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 rounded-xl font-semibold transition">
+                            <i class="fas fa-save mr-2"></i> Save Contact
+                        </button>
+                        <button type="button" id="cancelBtn" class="px-6 py-3 bg-white/5 hover:bg-white/10 border border-purple-500/20 rounded-xl font-semibold transition">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- View Contact Modal -->
+        <div id="viewContactModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-dark-card rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-purple-500/20 shadow-2xl">
+                <div class="sticky top-0 bg-dark-card border-b border-purple-500/20 px-6 py-4 flex items-center justify-between">
+                    <h3 class="text-2xl font-bold">Contact Details</h3>
+                    <button class="close-view-modal p-2 hover:bg-white/10 rounded-lg transition">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <div id="viewContactContent" class="p-6">
+                    <!-- Content will be dynamically inserted -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="bg-dark-card/30 border-t border-purple-500/20 mt-20 py-8">
+            <div class="container mx-auto px-4 text-center">
+                <p class="text-purple-300">
+                    Built with <i class="fas fa-heart text-red-500"></i> by <span class="font-semibold text-purple-400">SulTanOfWeb3</span>
+                </p>
+                <p class="text-sm text-purple-400 mt-2">ChainConnect Hub - Web3 Event Networking Made Simple</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex items-center justify-center">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-purple-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p class="text-purple-300">Generating AI message...</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
